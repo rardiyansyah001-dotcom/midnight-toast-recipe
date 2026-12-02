@@ -8,6 +8,10 @@ import os
 
 TITLE = "Midnight Salted-Caramel Banana Toast"
 
+# The brief allows one slice of bread and at most four ordinary pantry
+# ingredients; keep the list here so the guard in check_gate can enforce it.
+INGREDIENTS = ("butter", "brown sugar", "banana", "flaky sea salt")
+
 STEPS = [
     "Toast one thick slice of white bread until the edges turn golden and crisp.",
     "Melt 1 tablespoon of butter with 1 tablespoon of brown sugar in a small "
@@ -27,6 +31,11 @@ def build_text() -> str:
 
 
 def check_gate(text: str) -> None:
+    if len(INGREDIENTS) > 4:
+        raise SystemExit(
+            "recipe gate failed: %d pantry ingredients, at most 4 allowed"
+            % len(INGREDIENTS)
+        )
     if not text.strip():
         raise SystemExit("recipe gate failed: entry is blank")
     if not 1 <= len(text) <= 600:
