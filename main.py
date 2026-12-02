@@ -1,36 +1,48 @@
-"""Midnight Soy-Honey Butter Toast — make.fun bounty entry.
+"""Midnight Salted-Caramel Banana Toast — make.fun bounty entry.
 
-Writes a single toast recipe (one slice, four pantry ingredients,
-fast steps) to <OUTPUT_DIR>/entry.txt.
+Writes one short toast recipe to <OUTPUT_DIR>/entry.txt: a single slice
+of bread plus four ordinary pantry ingredients, ready in five minutes.
 """
 
 import os
 
-RECIPE = (
-    "Midnight Soy-Honey Butter Toast\n"
-    "\n"
-    "Toast one thick slice of white bread until the edges turn golden "
-    "and the crust crackles. Meanwhile, in a small pan, melt 1 tablespoon "
-    "of butter with 1 teaspoon of honey and 1 teaspoon of soy sauce, "
-    "swirling until it bubbles into a glossy, salty-sweet caramel. "
-    "Brush it thickly over the hot toast so it sinks into the crumb. "
-    "Scatter 1 teaspoon of toasted sesame seeds on top. Eat it at once, "
-    "while the butter is still molten \u2014 sweet, salty, nutty, gone in "
-    "four bites."
-)
+TITLE = "Midnight Salted-Caramel Banana Toast"
+
+STEPS = [
+    "Toast one thick slice of white bread until the edges turn golden and crisp.",
+    "Melt 1 tablespoon of butter with 1 tablespoon of brown sugar in a small "
+    "pan, swirling until it bubbles into a glossy amber caramel.",
+    "Lay in half a banana, sliced into rounds, and fry 1 minute a side until "
+    "the edges turn golden and sticky.",
+    "Pile the caramel bananas onto the hot toast and spoon the pan caramel "
+    "over the top.",
+    "Finish with a pinch of flaky sea salt. Sweet, salty, buttery — gone in "
+    "four bites.",
+]
+
+
+def build_text() -> str:
+    body = " ".join(STEPS)
+    return TITLE + "\n\n" + body + "\n"
+
+
+def check_gate(text: str) -> None:
+    if not text.strip():
+        raise SystemExit("recipe gate failed: entry is blank")
+    if not 1 <= len(text) <= 600:
+        raise SystemExit(
+            "recipe gate failed: entry is %d chars, must be 1-600" % len(text)
+        )
 
 
 def main() -> None:
-    output_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    entry_path = os.path.join(output_dir, "entry.txt")
-    text = RECIPE.rstrip("\n") + "\n"
-    if not text.strip() or not 1 <= len(text) <= 600:
-        raise SystemExit(
-            f"recipe fails contest gate: {len(text)} chars, must be 1-600 and non-blank"
-        )
-    with open(entry_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    text = build_text()
+    check_gate(text)
+    out_dir = os.environ.get("OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    entry_path = os.path.join(out_dir, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8") as handle:
+        handle.write(text)
     os.chmod(entry_path, 0o644)
 
 
