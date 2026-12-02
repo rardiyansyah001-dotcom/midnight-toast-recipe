@@ -24,8 +24,13 @@ def main() -> None:
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     entry_path = os.path.join(output_dir, "entry.txt")
+    text = RECIPE.rstrip("\n") + "\n"
+    if not text.strip() or not 1 <= len(text) <= 600:
+        raise SystemExit(
+            f"recipe fails contest gate: {len(text)} chars, must be 1-600 and non-blank"
+        )
     with open(entry_path, "w", encoding="utf-8") as f:
-        f.write(RECIPE)
+        f.write(text)
     os.chmod(entry_path, 0o644)
 
 
