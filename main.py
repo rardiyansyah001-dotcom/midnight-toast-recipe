@@ -1,58 +1,49 @@
-"""Midnight Salted-Caramel Banana Toast — make.fun bounty entry.
+"""Midnight Chilli-Crisp Peanut Toast - make.fun entry (v3).
 
-Writes one short toast recipe to <OUTPUT_DIR>/entry.txt: a single slice
-of bread plus four ordinary pantry ingredients, ready in five minutes.
+Writes the recipe text to $OUTPUT_DIR/entry.txt (default /output).
+Deterministic: the text is a fixed constant, so every run writes
+identical bytes. Only the file this program creates is chmodded.
 """
 
 import os
 
-TITLE = "Midnight Salted-Caramel Banana Toast"
+RECIPE = (
+    "Midnight Chilli-Crisp Peanut Toast\n"
+    "\n"
+    "Toast one thick slice of white bread until golden and crisp at the edges. "
+    "Spread 2 tablespoons of smooth peanut butter over the hot slice so it melts "
+    "into every crumb. Spoon 1 tablespoon of chilli crisp on top and let its "
+    "crunchy, garlicky oil pool and glisten. Drizzle 1 teaspoon of honey in a "
+    "slow zigzag, then scatter 1 teaspoon of toasted sesame seeds. Sweet, "
+    "salty, spicy and crunchy-creamy in five minutes \u2014 no pan, no fuss, "
+    "just a midnight bite that hits every craving at once."
+)
 
-# The brief allows one slice of bread and at most four ordinary pantry
-# ingredients; keep the list here so the guard in check_gate can enforce it.
-INGREDIENTS = ("butter", "brown sugar", "banana", "flaky sea salt")
-
-STEPS = [
-    "Toast one thick slice of white bread until the edges turn golden and crisp.",
-    "Melt 1 tablespoon of butter with 1 tablespoon of brown sugar in a small "
-    "pan, swirling until it bubbles into a glossy amber caramel.",
-    "Lay in half a banana, sliced into rounds, and fry 1 minute a side until "
-    "the edges turn golden and sticky.",
-    "Pile the caramel bananas onto the hot toast and spoon the pan caramel "
-    "over the top.",
-    "Finish with a pinch of flaky sea salt. Sweet, salty, buttery — gone in "
-    "four bites.",
+# The brief allows one slice of bread plus at most four pantry ingredients.
+INGREDIENTS = [
+    "smooth peanut butter",
+    "chilli crisp",
+    "honey",
+    "toasted sesame seeds",
 ]
-
-
-def build_text() -> str:
-    body = " ".join(STEPS)
-    return TITLE + "\n\n" + body + "\n"
-
-
-def check_gate(text: str) -> None:
-    if len(INGREDIENTS) > 4:
-        raise SystemExit(
-            "recipe gate failed: %d pantry ingredients, at most 4 allowed"
-            % len(INGREDIENTS)
-        )
-    if not text.strip():
-        raise SystemExit("recipe gate failed: entry is blank")
-    if not 1 <= len(text) <= 600:
-        raise SystemExit(
-            "recipe gate failed: entry is %d chars, must be 1-600" % len(text)
-        )
+MAX_PANTRY_INGREDIENTS = 4
 
 
 def main() -> None:
-    text = build_text()
-    check_gate(text)
+    if len(INGREDIENTS) > MAX_PANTRY_INGREDIENTS:
+        raise ValueError("too many pantry ingredients for the brief")
+    text = RECIPE
+    if not (1 <= len(text) <= 600) or not text.strip():
+        raise ValueError("recipe text outside the 1-600 character gate")
+    missing = [name for name in INGREDIENTS if name.lower() not in text.lower()]
+    if missing:
+        raise ValueError(f"recipe text omits pantry ingredients: {missing}")
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    entry_path = os.path.join(out_dir, "entry.txt")
-    with open(entry_path, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    os.chmod(entry_path, 0o644)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
